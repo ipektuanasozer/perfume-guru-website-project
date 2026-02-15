@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin – Add Perfume</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 40px;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: auto;
+      background: #0b1120;
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid #1f2937;
+    }
+
+    h2 {
+      margin-top: 0;
+      text-align: center;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 10px;
+      border: 1px solid #1f2937;
+      background: #050a1a;
+      color: #e5e7eb;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-add {
+      background: #2563eb;
+      color: white;
+    }
+
+    .btn-back {
+      background: #374151;
+      color: white;
+      margin-left: 10px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .msg {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h2>Add New Perfume</h2>
+
+    <input id="name" placeholder="Perfume name (e.g. Sauvage EDP)">
+    <input id="brand" placeholder="Brand (e.g. Dior)">
+
+    <select id="gender">
+      <option value="men">Men</option>
+      <option value="women">Women</option>
+    </select>
+
+    <select id="season">
+      <option value="winter">Winter</option>
+      <option value="summer">Summer</option>
+    </select>
+
+    <select id="occasion">
+      <option value="daily">Daily</option>
+      <option value="evening">Evening</option>
+      <option value="night">Night</option>
+    </select>
+
+    <input id="intensity" type="number" min="1" max="3" placeholder="Intensity (1–3)">
+    <input id="price" type="number" placeholder="Price (₺)">
+    <input id="notes" placeholder="Notes (comma separated: vanilla, coffee)">
+    <input id="img" placeholder="Image path (e.g. images/sauvage.jpg)">
+
+    <div class="actions">
+      <button class="btn-add" id="addBtn">Add Perfume</button>
+      <button class="btn-back" id="backBtn">Back</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <script>
+    // Checking admin token
+    const token = localStorage.getItem("adminToken");
+    if (!token) {
+      window.location.href = "index.html";
+    }
+
+    document.getElementById("backBtn").onclick = () => {
+      window.location.href = "index.html";
+    };
+
+    document.getElementById("addBtn").onclick = async () => {
+      const perfume = {
+        name: document.getElementById("name").value.trim(),
+        brand: document.getElementById("brand").value.trim(),
+        gender: document.getElementById("gender").value,
+        season: document.getElementById("season").value,
+        occasion: document.getElementById("occasion").value,
+        intensity: Number(document.getElementById("intensity").value),
+        price: Number(document.getElementById("price").value),
+        notes: document.getElementById("notes").value
+          .split(",")
+          .map(n => n.trim())
+          .filter(Boolean),
+        img: document.getElementById("img").value.trim()
+      };
+
+      try {
+        const res = await fetch("/api/perfumes", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify(perfume)
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed");
+
+        document.getElementById("msg").textContent =
+          "✅ Perfume added successfully (ID: " + data.id + ")";
+      } catch (err) {
+        document.getElementById("msg").textContent =
+          "❌ " + err.message;
+      }
+    };
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Perfume Guru</title>
+
+<style>
+:root{
+  --bg-main:#020617;
+  --bg-alt:#050a1a;
+  --card-bg:#0b1120;
+  --accent:#2563eb;
+  --accent-soft:#1d4ed8;
+  --text-main:#e5e7eb;
+  --text-muted:#9ca3af;
+  --border-subtle:#1f2937;
+}
+
+/* GLOBAL */
+*{ box-sizing:border-box; }
+body{
+  font-family: Arial, sans-serif;
+  background: radial-gradient(circle at top, #020617 0%, #000 55%);
+  color: var(--text-main);
+  margin:0;
+  padding:40px 16px;
+}
+.app{ max-width:1200px; margin:0 auto; }
+
+/* TITLE */
+h1{
+  text-align:center;
+  margin:0 0 18px;
+  font-size:32px;
+  letter-spacing:1px;
+}
+h1 span{ color:var(--accent); }
+
+/* CONTROLS */
+.controls{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin-bottom:12px;
+  padding:10px 14px;
+  border-radius:999px;
+  background: rgba(15,23,42,0.95);
+  border:1px solid var(--border-subtle);
+  box-shadow:0 18px 40px rgba(0,0,0,0.4);
+}
+
+.filter-select,.filter-button,.filter-input{
+  padding:8px 12px;
+  border-radius:999px;
+  border:1px solid var(--border-subtle);
+  background:var(--bg-alt);
+  color:var(--text-main);
+  min-width:150px;
+  cursor:pointer;
+  font-size:13px;
+  outline:none;
+  transition: border-color .2s, box-shadow .2s, transform .1s, background .2s;
+}
+.filter-input{ cursor:text; min-width:220px; }
+
+.filter-select:hover,.filter-button:hover,.filter-input:hover{
+  border-color:var(--accent);
+  box-shadow:0 0 0 1px rgba(37,99,235,0.35);
+  transform: translateY(-1px);
+  background:#020617;
+}
+
+.filter-button.active{
+  background:var(--accent);
+  border-color:var(--accent-soft);
+}
+
+/* SECOND ROW */
+.controls-2{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin-bottom:18px;
+}
+
+.small-hint{
+  text-align:center;
+  margin:0 0 12px;
+  color:var(--text-muted);
+  font-size:13px;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap:18px;
+}
+
+/* ===== FLIP CARD SETUP ===== */
+.card-wrap{ perspective: 1100px; }
+
+.card{
+  position:relative;
+  width:100%;
+  height: 380px;
+  border-radius:14px;
+  transform-style: preserve-3d;
+  transition: transform .55s ease, box-shadow .2s ease, border-color .2s ease;
+  border:1px solid var(--border-subtle);
+  box-shadow:0 14px 30px rgba(0,0,0,0.5);
+  cursor:pointer;
+}
+.card:hover{
+  border-color: var(--accent-soft);
+  box-shadow:0 20px 40px rgba(0,0,0,0.65);
+}
+.card.flipped{ transform: rotateY(180deg); }
+
+.card-face{
+  position:absolute;
+  inset:0;
+  backface-visibility: hidden;
+  background: var(--card-bg);
+  border-radius:14px;
+  padding:12px;
+}
+.card-back{
+  transform: rotateY(180deg);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  justify-content:center;
+}
+
+/* FRONT CONTENT */
+.card img{
+  width:100%;
+  height:170px;
+  object-fit:cover;
+  border-radius:10px;
+  border:1px solid #1f2937;
+}
+.card h3{ margin:8px 0 2px; font-size:16px; }
+.brand{ font-size:13px; color:var(--text-muted); }
+.price{ font-weight:bold; margin:6px 0 4px; font-size:14px; }
+
+/* NOTES CHIPS */
+.notes{
+  margin-top:6px;
+  height: 64px;
+  overflow:auto;
+  padding-right:4px;
+}
+.note{
+  display:inline-block;
+  background: rgba(37,99,235,0.12);
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:11px;
+  margin:2px;
+  border:1px solid rgba(37,99,235,0.6);
+}
+
+/* FAVORITE */
+.fav{
+  position:absolute;
+  top:10px;
+  right:12px;
+  cursor:pointer;
+  font-size:20px;
+  color:#4b5563;
+  transition: color .15s, transform .15s;
+  z-index: 5;
+}
+.fav:hover{ transform: scale(1.1); color:#facc15; }
+.fav.active{ color:#facc15; }
+
+/* BACK CONTENT */
+.back-title{ font-size:16px; margin:0 0 2px; }
+.back-sub{ color: var(--text-muted); font-size:13px; margin-bottom:8px; }
+
+.meta-grid{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:10px;
+}
+.meta-box{
+  border:1px solid var(--border-subtle);
+  background: rgba(2,6,23,0.55);
+  border-radius:12px;
+  padding:10px;
+}
+.meta-label{ color: var(--text-muted); font-size:12px; margin-bottom:4px; }
+.meta-value{ font-size:14px; font-weight:700; }
+
+.intensity-bar{
+  height:10px;
+  border-radius:999px;
+  background: rgba(148,163,184,0.15);
+  border:1px solid var(--border-subtle);
+  overflow:hidden;
+  margin-top:6px;
+}
+.intensity-fill{
+  height:100%;
+  width:0%;
+  background: linear-gradient(90deg, rgba(37,99,235,0.8), rgba(250,204,21,0.75));
+}
+.flip-hint{
+  text-align:center;
+  margin-top:10px;
+  font-size:12px;
+  color: var(--text-muted);
+}
+
+/* PAGINATION */
+.pagination{
+  text-align:center;
+  margin-top:22px;
+}
+.pagination button{
+  padding:6px 10px;
+  margin:0 4px;
+  border-radius:999px;
+  border:1px solid var(--border-subtle);
+  background:var(--bg-alt);
+  color:var(--text-main);
+  cursor:pointer;
+  font-size:13px;
+  min-width:32px;
+  transition: background .2s, border-color .2s, transform .1s;
+}
+.pagination button:hover{
+  background:#020617;
+  border-color:var(--accent);
+  transform: translateY(-1px);
+}
+.pagination button.active{
+  background:var(--accent);
+  border-color:var(--accent-soft);
+}
+
+/* result info */
+.result-info{
+  text-align:center;
+  margin-bottom:10px;
+  font-size:13px;
+  color:var(--text-muted);
+}
+
+/* QUIZ */
+.quiz{
+  margin:20px auto 10px;
+  max-width: 900px;
+  border:1px solid var(--border-subtle);
+  background: rgba(15,23,42,0.55);
+  border-radius:16px;
+  padding:16px;
+}
+.quiz h2{
+  margin:0 0 8px;
+  font-size:18px;
+}
+.quiz p{
+  margin:0 0 12px;
+  color:var(--text-muted);
+  font-size:13px;
+}
+.quiz-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap:12px;
+}
+.qbox{
+  border:1px solid var(--border-subtle);
+  border-radius:14px;
+  padding:12px;
+  background: rgba(2,6,23,0.45);
+}
+.qtitle{
+  font-weight:700;
+  margin-bottom:8px;
+  font-size:13px;
+}
+.qopts label{
+  display:block;
+  margin:6px 0;
+  font-size:13px;
+  color:var(--text-main);
+  cursor:pointer;
+}
+.qopts input{ margin-right:8px; }
+
+.quiz-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.quiz-result{
+  margin-top:12px;
+  color:var(--text-muted);
+  font-size:13px;
+}
+.quiz-result b{ color:var(--text-main); }
+
+/* LOGIN MODAL */
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.6);
+  z-index:9999;
+}
+.modal-box{
+  background: rgba(15,23,42,0.95);
+  border:1px solid var(--border-subtle);
+  border-radius:16px;
+  max-width:360px;
+  margin:140px auto;
+  padding:16px;
+}
+.modal-box h3{ margin:0 0 10px; }
+.modal-box input{
+  width:100%;
+  padding:10px;
+  margin-bottom:10px;
+  border-radius:10px;
+  border:1px solid var(--border-subtle);
+  background:var(--bg-alt);
+  color:var(--text-main);
+  outline:none;
+}
+.modal-actions{ display:flex; gap:10px; justify-content:flex-end; }
+.modal-msg{ margin-top:10px; color:var(--text-muted); font-size:13px; }
+
+/* mobile */
+@media (max-width:520px){
+  body{ padding:26px 12px; }
+  .filter-input{ min-width: 100%; }
+  .filter-select{ min-width: 47%; }
+}
+.corner-signature{
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 200px;
+  height: 200px;
+  border-radius: 55%;
+  object-fit: cover;
+  background-color: #000000;
+  padding: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  opacity: 0.95;
+  z-index: 9999;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <h1>Perfume <span>Guru</span></h1>
+
+  <!-- FILTERS -->
+  <div class="controls">
+    <select id="gender" class="filter-select">
+      <option value="">Gender: All</option>
+      <option value="women">Women</option>
+      <option value="men">Men</option>
+    </select>
+
+    <select id="season" class="filter-select">
+      <option value="">Season: All</option>
+      <option value="winter">Winter</option>
+      <option value="summer">Summer</option>
+    </select>
+
+    <input id="searchInput" class="filter-input" placeholder="Search name or brand (e.g. Dior, Chanel)"/>
+
+    <input id="noteInput" class="filter-input" list="noteList" placeholder="Search note (e.g. vanilla, coffee)"/>
+    <datalist id="noteList"></datalist>
+  </div>
+
+  <div class="controls-2">
+    <button id="clearNote" class="filter-button" type="button">Clear Note</button>
+    <button id="showFavs" class="filter-button" type="button">✶ Favorites</button>
+    <button id="resetAll" class="filter-button" type="button">Reset All</button>
+    <button id="toggleQuiz" class="filter-button" type="button">Quiz Me</button>
+    <button id="addPerfumes" class="filter-button" type="button">➕ Add Perfumes</button>
+  </div>
+
+  <div class="small-hint">Tip: click a card to flip • click the star to favorite</div>
+
+  <!-- QUIZ SECTION -->
+  <section class="quiz" id="quizSection" style="display:none;">
+    <h2>Quiz Me 🎯</h2>
+    <p>Answer the questions and get top recommendations from the perfumes list.</p>
+
+    <div class="quiz-grid">
+      <div class="qbox">
+        <div class="qtitle">1) Gender</div>
+        <div class="qopts">
+          <label><input type="radio" name="q_gender" value="" checked> Any</label>
+          <label><input type="radio" name="q_gender" value="women"> Women</label>
+          <label><input type="radio" name="q_gender" value="men"> Men</label>
+        </div>
+      </div>
+
+      <div class="qbox">
+        <div class="qtitle">2) Season</div>
+        <div class="qopts">
+          <label><input type="radio" name="q_season" value="" checked> Any</label>
+          <label><input type="radio" name="q_season" value="winter"> Winter</label>
+          <label><input type="radio" name="q_season" value="summer"> Summer</label>
+        </div>
+      </div>
+
+      <div class="qbox">
+        <div class="qtitle">3) Occasion</div>
+        <div class="qopts">
+          <label><input type="radio" name="q_occasion" value="" checked> Any</label>
+          <label><input type="radio" name="q_occasion" value="daily"> Daily</label>
+          <label><input type="radio" name="q_occasion" value="evening"> Evening</label>
+          <label><input type="radio" name="q_occasion" value="night"> Night</label>
+        </div>
+      </div>
+
+      <div class="qbox">
+        <div class="qtitle">4) Intensity</div>
+        <div class="qopts">
+          <label><input type="radio" name="q_intensity" value="" checked> Any</label>
+          <label><input type="radio" name="q_intensity" value="1"> Light (1)</label>
+          <label><input type="radio" name="q_intensity" value="2"> Medium (2)</label>
+          <label><input type="radio" name="q_intensity" value="3"> Strong (3)</label>
+        </div>
+      </div>
+
+      <div class="qbox">
+        <div class="qtitle">5) Notes (pick one)</div>
+        <div class="qopts">
+          <label><input type="radio" name="q_note" value="" checked> Any</label>
+          <label><input type="radio" name="q_note" value="vanilla"> Vanilla</label>
+          <label><input type="radio" name="q_note" value="coffee"> Coffee</label>
+          <label><input type="radio" name="q_note" value="citrus"> Citrus</label>
+          <label><input type="radio" name="q_note" value="rose"> Rose</label>
+          <label><input type="radio" name="q_note" value="musk"> Musk</label>
+          <label><input type="radio" name="q_note" value="wood"> Wood</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="quiz-actions">
+      <button class="filter-button" id="quizRecommend" type="button">Get Recommendations</button>
+      <button class="filter-button" id="quizApplyFilters" type="button">Apply as Filters</button>
+      <button class="filter-button" id="quizClear" type="button">Clear Quiz</button>
+    </div>
+
+    <div class="quiz-result" id="quizResult"></div>
+  </section>
+
+  <div id="resultInfo" class="result-info"></div>
+  <div id="grid" class="grid"></div>
+  <div id="pagination" class="pagination"></div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <h3>Admin Login</h3>
+    <input id="adminUser" placeholder="username">
+    <input id="adminPass" type="password" placeholder="password">
+    <div class="modal-actions">
+      <button class="filter-button" id="loginBtn" type="button">Login</button>
+      <button class="filter-button" id="cancelLogin" type="button" style="background:#374151;">Cancel</button>
+    </div>
+    <div class="modal-msg" id="loginMsg"></div>
+  </div>
+</div>
+
+<script>
+/* ==================== DATA ==================== */
+let perfumes = []; 
+
+/* ================= STATE ================= */
+let currentPage = 1;
+const perPage = 12; 
+let showFavOnly = false;
+let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+/* ================= HELPERS ================= */
+function escapeHtml(str){
+  return String(str ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+function labelize(value) {
+  return String(value ?? "")
+    .replace(/[_-]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .map(w => w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : "")
+    .join(" ");
+}
+function normalizeNotes(notes){
+  // backend might return "a,b,c" or ["a","b","c"]
+  if (Array.isArray(notes)) return notes;
+  if (typeof notes === "string") return notes.split(",").map(x=>x.trim()).filter(Boolean);
+  return [];
+}
+
+/* ================= LOAD FROM DATABASE ================= */
+async function loadPerfumesFromDB(){
+  const r = await fetch("/api/perfumes");
+  const data = await r.json();
+
+  // normalize notes to arrays, keep everything else same
+  perfumes = (Array.isArray(data) ? data : []).map(p => ({
+    ...p,
+    id: Number(p.id),
+    intensity: Number(p.intensity),
+    price: Number(p.price),
+    notes: normalizeNotes(p.notes)
+  }));
+
+  rebuildNoteSuggestions(perfumes);
+  currentPage = 1;
+  render();
+}
+
+/* ================= BUILD NOTE SUGGESTIONS ================= */
+const noteListEl = document.getElementById("noteList");
+function rebuildNoteSuggestions(data){
+  noteListEl.innerHTML = "";
+  const unique = [...new Set(data.flatMap(p => Array.isArray(p.notes) ? p.notes : []))]
+    .filter(Boolean)
+    .map(n => String(n).trim().toLowerCase())
+    .filter(n => n.length)
+    .sort((a,b)=>a.localeCompare(b));
+
+  unique.forEach(note => {
+    const opt = document.createElement("option");
+    opt.value = note;
+    noteListEl.appendChild(opt);
+  });
+}
+
+/* ================= FILTER LOGIC ================= */
+function getFiltered(){
+  const gender = document.getElementById("gender").value;
+  const season = document.getElementById("season").value;
+  const noteQ = (document.getElementById("noteInput").value || "").trim().toLowerCase();
+  const searchQ = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+
+  return perfumes.filter(p => {
+    if (gender && p.gender !== gender) return false;
+    if (season && p.season !== season) return false;
+
+    if (noteQ){
+      const notes = Array.isArray(p.notes) ? p.notes.map(x => String(x).toLowerCase()) : [];
+      if (!notes.some(n => n.includes(noteQ))) return false;
+    }
+
+    if (searchQ){
+      const hay = `${p.name || ""} ${p.brand || ""}`.toLowerCase();
+      if (!hay.includes(searchQ)) return false;
+    }
+
+    if (showFavOnly && !favorites.includes(p.id)) return false;
+    return true;
+  });
+}
+
+/* ================= RENDER ================= */
+function render(){
+  const list = getFiltered();
+
+  const total = list.length;
+  const pages = Math.ceil(total / perPage) || 1;
+  if (currentPage > pages) currentPage = pages;
+
+  const start = (currentPage - 1) * perPage;
+  const pageItems = list.slice(start, start + perPage);
+
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  pageItems.forEach(p => {
+    const wrap = document.createElement("div");
+    wrap.className = "card-wrap";
+
+    const favActive = favorites.includes(p.id);
+    const intensity = Number(p.intensity || 1);
+    const clamped = Math.max(1, Math.min(3, intensity));
+    const intensityPct = (clamped / 3) * 100;
+
+    wrap.innerHTML = `
+      <div class="card" data-id="${p.id}">
+        <div class="card-face card-front">
+          <div class="fav ${favActive ? "active" : ""}" data-fav="${p.id}" title="Favorite">✶</div>
+          <img src="${escapeHtml(p.img || "")}" alt="${escapeHtml(p.name)}" onerror="this.src='images/placeholder.jpg'">
+          <h3>${escapeHtml(p.name)}</h3>
+          <div class="brand">${escapeHtml(p.brand || "")}</div>
+          <div class="brand">${escapeHtml(labelize(p.gender))} • ${escapeHtml(labelize(p.season))} • ${escapeHtml(labelize(p.occasion))}</div>
+          <div class="price">${Number(p.price || 0).toLocaleString("tr-TR")} ₺</div>
+
+          <div class="notes">
+            ${(Array.isArray(p.notes) ? p.notes : []).slice(0,6).map(n => `<span class="note">${escapeHtml(labelize(n))}</span>`).join("")}
+            ${(Array.isArray(p.notes) && p.notes.length > 6) ? `<span class="note">+${p.notes.length-6}</span>` : ""}
+          </div>
+        </div>
+
+        <div class="card-face card-back">
+          <div>
+            <div class="back-title">${escapeHtml(p.name)}</div>
+            <div class="back-sub">${escapeHtml(p.brand || "")}</div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-box">
+              <div class="meta-label">Occasion</div>
+              <div class="meta-value">${escapeHtml(labelize(p.occasion || "-"))}</div>
+            </div>
+
+            <div class="meta-box">
+              <div class="meta-label">Intensity</div>
+              <div class="meta-value">${"●".repeat(clamped)}${"○".repeat(3-clamped)}</div>
+              <div class="intensity-bar">
+                <div class="intensity-fill" style="width:${intensityPct}%"></div>
+              </div>
+            </div>
+
+            <div class="meta-box">
+              <div class="meta-label">Season</div>
+              <div class="meta-value">${escapeHtml(labelize(p.season || "-"))}</div>
+            </div>
+
+            <div class="meta-box">
+              <div class="meta-label">Gender</div>
+              <div class="meta-value">${escapeHtml(labelize(p.gender || "-"))}</div>
+            </div>
+          </div>
+
+          <div class="flip-hint">Click again to go back</div>
+        </div>
+      </div>
+    `;
+
+    grid.appendChild(wrap);
+  });
+
+  renderPagination(total);
+  renderResultInfo(total);
+}
+
+document.getElementById("grid").addEventListener("click", (e) => {
+  if (e.target.closest("[data-fav]")) return;
+
+  const card = e.target.closest(".card");
+  if (!card) return;
+
+  card.classList.toggle("flipped");
+});
+
+/* ================= FAVORITES (event delegation) ================= */
+document.addEventListener("click", (e) => {
+  const star = e.target.closest && e.target.closest("[data-fav]");
+  if (!star) return;
+
+  e.stopPropagation();
+
+  const id = Number(star.dataset.fav);
+  if (!id) return;
+
+  if (favorites.includes(id)) favorites = favorites.filter(f => f !== id);
+  else favorites.push(id);
+
+  localStorage.setItem("favorites", JSON.stringify(favorites));
+  render();
+});
+
+/* ================= PAGINATION ================= */
+function renderPagination(total){
+  const pages = Math.ceil(total / perPage) || 1;
+  const pag = document.getElementById("pagination");
+  pag.innerHTML = "";
+
+  for (let i=1; i<=pages; i++){
+    const btn = document.createElement("button");
+    btn.textContent = i;
+    if (i === currentPage) btn.classList.add("active");
+    btn.onclick = () => {
+      currentPage = i;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    pag.appendChild(btn);
+  }
+}
+
+/* ================= RESULT INFO ================= */
+function renderResultInfo(count){
+  document.getElementById("resultInfo").textContent =
+    `${count} perfume${count !== 1 ? "s" : ""} found`;
+}
+
+/* ================= RESET ALL ================= */
+function resetAllFilters(){
+  document.getElementById("gender").value = "";
+  document.getElementById("season").value = "";
+  document.getElementById("noteInput").value = "";
+  document.getElementById("searchInput").value = "";
+
+  showFavOnly = false;
+  document.getElementById("showFavs").classList.remove("active");
+
+  currentPage = 1;
+  render();
+}
+
+/* ================= QUIZ HELPERS ================= */
+function getRadioVal(name){
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : "";
+}
+
+function scorePerfume(p, prefs){
+  let score = 0;
+
+  if (prefs.gender && p.gender === prefs.gender) score += 3;
+  if (prefs.season && p.season === prefs.season) score += 3;
+  if (prefs.occasion && p.occasion === prefs.occasion) score += 2;
+
+  if (prefs.intensity){
+    if (Number(p.intensity) === Number(prefs.intensity)) score += 2;
+    else if (Math.abs(Number(p.intensity) - Number(prefs.intensity)) === 1) score += 1;
+  }
+
+  if (prefs.note){
+    const notes = Array.isArray(p.notes) ? p.notes.map(n => String(n).toLowerCase()) : [];
+    const wanted = prefs.note.toLowerCase();
+    if (notes.some(n => n.includes(wanted) || wanted.includes(n))) score += 2;
+    if (wanted === "citrus" && notes.some(n => ["lemon","bergamot","mandarin","grapefruit","orange"].some(x => n.includes(x)))) score += 1;
+    if (wanted === "wood" && notes.some(n => ["cedar","sandalwood","vetiver","wood"].some(x => n.includes(x)))) score += 1;
+  }
+
+  return score;
+}
+
+function quizPreferences(){
+  return {
+    gender: getRadioVal("q_gender"),
+    season: getRadioVal("q_season"),
+    occasion: getRadioVal("q_occasion"),
+    intensity: getRadioVal("q_intensity"),
+    note: getRadioVal("q_note")
+  };
+}
+
+function showQuizRecommendations(){
+  const prefs = quizPreferences();
+  const scored = perfumes
+    .map(p => ({ p, s: scorePerfume(p, prefs) }))
+    .sort((a,b) => b.s - a.s);
+
+  const top = scored.filter(x => x.s > 0).slice(0, 5);
+  const box = document.getElementById("quizResult");
+
+  if (top.length === 0){
+    box.innerHTML = `No strong match. Try choosing fewer "Any" options.`;
+    return;
+  }
+
+  box.innerHTML = `
+    <b>Top Recommendations:</b><br>
+    ${top.map(x => `• ${escapeHtml(x.p.name)} <span style="color:#9ca3af">(${escapeHtml(x.p.brand)} | score ${x.s})</span>`).join("<br>")}
+  `;
+}
+
+function applyQuizAsFilters(){
+  const prefs = quizPreferences();
+
+  document.getElementById("gender").value = prefs.gender || "";
+  document.getElementById("season").value = prefs.season || "";
+  document.getElementById("noteInput").value = prefs.note || "";
+
+  if (prefs.occasion){
+    document.getElementById("searchInput").value = prefs.occasion;
+  }
+
+  showFavOnly = false;
+  document.getElementById("showFavs").classList.remove("active");
+
+  currentPage = 1;
+  render();
+}
+
+function clearQuiz(){
+  document.querySelectorAll('#quizSection input[type="radio"]').forEach(r=>{
+    if (r.value === "") r.checked = true;
+  });
+  document.getElementById("quizResult").innerHTML = "";
+}
+
+/* ================= EVENTS ================= */
+document.getElementById("gender").onchange = () => { currentPage = 1; render(); };
+document.getElementById("season").onchange = () => { currentPage = 1; render(); };
+
+document.getElementById("noteInput").addEventListener("input", () => { currentPage = 1; render(); });
+document.getElementById("searchInput").addEventListener("input", () => { currentPage = 1; render(); });
+
+document.getElementById("clearNote").onclick = () => {
+  document.getElementById("noteInput").value = "";
+  currentPage = 1;
+  render();
+};
+
+document.getElementById("showFavs").onclick = (e) => {
+  showFavOnly = !showFavOnly;
+  e.currentTarget.classList.toggle("active", showFavOnly);
+  currentPage = 1;
+  render();
+};
+
+document.getElementById("resetAll").onclick = () => resetAllFilters();
+
+document.getElementById("toggleQuiz").onclick = () => {
+  const sec = document.getElementById("quizSection");
+  const open = sec.style.display !== "none";
+  sec.style.display = open ? "none" : "block";
+};
+
+document.getElementById("quizRecommend").onclick = () => showQuizRecommendations();
+document.getElementById("quizApplyFilters").onclick = () => applyQuizAsFilters();
+document.getElementById("quizClear").onclick = () => clearQuiz();
+
+/* ================= ADMIN LOGIN FLOW ================= */
+const loginModal = document.getElementById("loginModal");
+
+document.getElementById("addPerfumes").onclick = () => {
+  document.getElementById("loginMsg").textContent = "";
+  loginModal.style.display = "block";
+};
+
+document.getElementById("cancelLogin").onclick = () => {
+  loginModal.style.display = "none";
+};
+
+document.getElementById("loginBtn").onclick = async () => {
+  const username = document.getElementById("adminUser").value.trim();
+  const password = document.getElementById("adminPass").value.trim();
+
+  try{
+    const res = await fetch("/api/login", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || "Login failed");
+
+    localStorage.setItem("adminToken", data.token);
+    window.location.href = "admin.html";
+  }catch(err){
+    document.getElementById("loginMsg").textContent = "❌ " + err.message;
+  }
+};
+
+/* ================= INIT ================= */
+loadPerfumesFromDB();
+</script>
+
+<img src="images/imzagpt.png" alt="Signature" class="corner-signature">
+</body>
+</html>
